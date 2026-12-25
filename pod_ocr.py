@@ -18,7 +18,7 @@ if __name__ == '__main__':
     json.dump({f'{k}/{i}': [pr, ir] for o, (k, i, pr, ir) in meta.items()}, open('/work/res/sizes.json', 'w'))
     print('rendered', len(info), 'pages in', round(time.time() - t0), 's', flush=True)
     open('/work/files.txt', 'w').write('\n'.join(o for o, *_ in info))
-    import subprocess; pp = subprocess.Popen(['python', '/work/pod_pp.py'], stdout=open('/work/pp.log', 'w'), stderr=subprocess.STDOUT)
+    import subprocess; pp = subprocess.Popen(['python', '/work/pod_det.py'], stdout=open('/work/det.log', 'w'), stderr=subprocess.STDOUT)
     from paddleocr import PaddleOCRVL
     pipe = PaddleOCRVL(vl_rec_backend='vllm-server', vl_rec_server_url='http://127.0.0.1:8118/v1')
     files = [o for o, *_ in info]; t1 = time.time(); n = 0
