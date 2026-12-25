@@ -1,4 +1,5 @@
 FROM runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04
+LABEL org.opencontainers.image.source="https://github.com/eternaltruth369-cloud/ocr-pod"
 # everything the OCR pods need, preinstalled: PaddlePaddle GPU, PaddleOCR (VL + PP-OCRv5), vLLM, PyMuPDF, models
 RUN for t in 1 2 3; do pip install --no-cache-dir --retries 10 --timeout 60 paddlepaddle-gpu==3.2.1 \
       -i https://www.paddlepaddle.org.cn/packages/stable/cu126/ && break; done \
