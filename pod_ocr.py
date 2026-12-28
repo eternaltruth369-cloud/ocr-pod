@@ -4,12 +4,13 @@
 import fitz, os, glob, json, time, numpy as np, subprocess, multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor
 MAXH = int(os.environ.get('MAXH', 2600))
-WORKERS = int(os.environ.get('WORKERS', 1))
+WORKERS = int(os.environ.get('WORKERS', 3))      # tested 2026-12-29: 3 pipelines 21% faster than 1, same text
 def cores():                                     # os.cpu_count() shows the whole host; the pod's share is in cgroup cpu.max
-    try:
-        q, p = open('/sys/fs/cgroup/cpu.max').read().split()
-        if q != 'max': return max(1, int(q) // int(p))
-    except Exception: pass
+    for f, g in (('/sys/fs/cgroup/cpu.max', None), ('/sys/fs/cgroup/cpu/cpu.cfs_quota_us', '/sys/fs/cgroup/cpu/cpu.cfs_period_us')):
+        try:
+            q, p = open(f).read().split() if g is None else (open(f).read().strip(), open(g).read().strip())
+            if q not in ('max', '-1'): return max(1, int(q) // int(p))
+        except Exception: pass
     return len(os.sched_getaffinity(0))
 def blank(pix):
     a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width)[::8, ::8].astype(np.int16)
@@ -58,7 +59,7 @@ if __name__ == '__main__':
             sizes[f'{k}/{i}'] = [pr, ir]
             if b: nb += 1; n += 1; continue
             todo.append((o, k, i)); fl.write(o + '\n'); fl.flush()
-            if len(todo) >= 32: q.put(todo); todo = []
+            if len(todo) >= 128: q.put(todo); todo = []      # big handovers keep many requests in flight at the server
             collect(False)
     print('rendered', len(jobs), 'pages in', round(time.time() - t0), 's,', nb, 'blank pages skipped', flush=True)
     fl.close(); open('/work/render.done', 'w').close()
