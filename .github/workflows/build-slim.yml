@@ -31,10 +31,11 @@ jobs:
       - name: Check it (no GPU here, so only what can run without one)
         run: |
           IMG=ghcr.io/${{ github.repository_owner }}/ocr-pod:slim
-          docker run --rm --entrypoint bash $IMG -c '
+          docker run --rm -v $PWD/freeze.txt:/c.txt --entrypoint bash $IMG -c '
             pip list 2>/dev/null | grep -iE "^(torch|vllm|paddlepaddle-gpu|paddleocr|paddlex|pymupdf|flashinfer-python|transformers) "
             python -c "import vllm, fitz, paddleocr; print(\"imports ok\", vllm.__version__)"
-            pip check | tail -5
+            pip freeze | grep -v " @ " | grep -viE "^(pip|setuptools|wheel)==" | sort > /tmp/new.txt
+            echo "== versions differing from the old image (should be only Jupyter/RunPod extras missing):"; comm -3 <(sort /c.txt) /tmp/new.txt | head -60
             ls /root/.paddlex/official_models; which runpodctl sshd gcc curl tar paddlex_genai_server'
           docker history --format '{{.Size}}\t{{.CreatedBy}}' $IMG | cut -c1-120 | head -20
       - name: Push
