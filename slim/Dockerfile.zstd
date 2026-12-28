@@ -1,0 +1,2 @@
+# identical contents to ocr-pod:slim; only the packing changes (zstd unpacks faster)
+FROM ghcr.io/eternaltruth369-cloud/ocr-pod:slim
