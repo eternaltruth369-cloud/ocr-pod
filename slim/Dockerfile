@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssh-server 
  && chmod +x /usr/bin/runpodctl && runpodctl --version
 COPY freeze.txt /tmp/c.txt
 # each big program in its own layer so machines download them side by side; constraints keep every version identical
+RUN pip install -c /tmp/c.txt $(grep -iE '^nvidia-(cublas|cudnn|cufft|cusparse|cusparselt|nccl|cusolver)-' /tmp/c.txt | cut -d= -f1) && rm -rf /root/.cache
 RUN pip install -c /tmp/c.txt torch torchvision && rm -rf /root/.cache
 RUN pip install -c /tmp/c.txt vllm && rm -rf /root/.cache
 # Paddle pins older GPU libraries than vLLM's; the old image ended up with vLLM's newer ones and Paddle ran fine on them,
