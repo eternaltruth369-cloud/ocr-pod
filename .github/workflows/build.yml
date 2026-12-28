@@ -1,8 +1,6 @@
 name: build
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # old full image: manual only, so pushes never rebuild it
 jobs:
   build:
     runs-on: ubuntu-latest
